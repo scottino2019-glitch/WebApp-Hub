@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pink Spiral Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single+Ink:wght@100..900&family=Caveat:wght@400..700&family=Ma+Shan+Zheng&family=Marck+Script&family=Yeon+Sung&family=Yomogi&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #fdf2f8;
+     font-family: "Bitcount Grid Single Ink", system-ui;
+    }
+
+    .desk-card {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .pink-spiral-notebook {
+      background: #f472b6;
+      background-image: linear-gradient(
+        135deg,
+        #ec4899 15%,
+        #f472b6 15%,
+        #f472b6 50%,
+        #ec4899 50%,
+        #ec4899 65%,
+        #f472b6 65%,
+        #f472b6 100%
+      );
+      background-size: 30px 30px;
+      border: 4px solid #db2777;
+      border-radius: 12px 24px 24px 12px;
+      padding: 12px 14px 14px 28px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.3);
+      position: relative;
+      min-height: 480px;
+    }
+
+    .spiral-rings-left {
+      position: absolute;
+      top: 24px;
+      left: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 15;
+    }
+
+    .spiral-wire {
+      width: 14px;
+      height: 20px;
+      background: linear-gradient(90deg, #d1d5db 0%, #ffffff 50%, #9ca3af 100%);
+      border: 1.5px solid #4b5563;
+      border-radius: 4px;
+      box-shadow: 2px 2px 3px rgba(0,0,0,0.3);
+    }
+
+    .pink-notebook-sheet {
+      background-color: #fdf2f8;
+      border-radius: 8px;
+      border: 1px solid #f9a8d4;
+      padding: 16px;
+      color: #F34E90;
+      position: relative;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05), 3px 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .bg-quadretti {
+      background-image:
+        linear-gradient(#fbcfe8 1px, transparent 1px),
+        linear-gradient(90deg, #fbcfe8 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .bg-righe {
+      background-image: linear-gradient(#fbcfe8 1px, transparent 1px);
+      background-size: 100% 20px;
+    }
+
+    .notebook-sticker {
+      position: absolute;
+      bottom: -6px;
+      right: 12px;
+      background: #fbbf24;
+      color: #1e293b;
+      font-family: monospace;
+      font-weight: 900;
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 40% 10% 40% 10%;
+      border: 2px dashed #b45309;
+      transform: rotate(-6deg);
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+    .notebook-sticker-heart {
+      position: absolute;
+      top: -8px;
+      right: 28px;
+      background: #ef4444;
+      color: white;
+      font-size: 12px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      transform: rotate(12deg);
+      box-shadow: 2px 2px 4px rgba(0,0,0,0.25);
+      z-index: 10;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #fce7f3;
+      color: #db2777;
+      border: 1px solid #f9a8d4;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 8px;
+      border: 1px solid #f9a8d4;
+      background: white;
+      color: #be185d;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: #db2777;
+      color: white;
+      border-color: #db2777;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #9d174d;
+      letter-spacing: 0.08em;
+      
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: "Caveat", cursive;
+      font-size: 18px;
+      color: #1f2937;
+      background: rgba(255,255,255,0.82);
+    }
+
+    .form-group input {
+      border: none;
+      border-bottom: 1px solid #f9a8d4;
+      padding: 8px 4px;
+      outline: none;
+    }
+
+    .form-group textarea {
+      border: 1px solid #fbcfe8;
+      border-radius: 10px;
+      padding: 8px;
+      outline: none;
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .footer-area {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(244, 114, 182, 0.3);
+    }
+
+    .create-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: #db2777;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #be185d;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9d174d;
+    }
+
+
+
+  </style>
+</head>
+<body>
+  <div class="desk-card">
+    <div class="pink-spiral-notebook">
+
+      <div class="spiral-rings-left">
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+        <div class="spiral-wire"></div>
+      </div>
+
+      <div class="notebook-sticker">★ PDF STUDIO</div>
+      <div class="notebook-sticker-heart">💖</div>
+
+      <div id="sheet" class="pink-notebook-sheet bg-quadretti">
+        <div>
+          <div class="toolbar">
+            <span class="badge">🗒️ Quaderno Creatore PDF</span>
+
+            <div class="button-group">
+              <button id="btnQuadretti" class="mini-btn active" type="button">Quadretti ⚃</button>
+              <button id="btnRighe" class="mini-btn" type="button">Righe ☰</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="titleInput">Oggetto / Titolo:</label>
+            <input id="titleInput" type="text" value="La Mia Nota">
+          </div>
+
+          <div class="form-group">
+            <label for="contentInput">Contenuto Quaderno:</label>
+            <textarea id="contentInput">Scrivi qui le tue formule, appunti o pensieri da stampare...</textarea>
+          </div>
+        </div>
+
+        <div class="footer-area">
+          <button id="createPdfBtn" class="create-btn" type="button">
+            🖨️ Crea & Scarica PDF a Quadretti
+          </button>
+          <div id="status" class="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<div id="pdfRender" style="
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 794px;
+  min-height: 1123px;
+  background: #fdf2f8;
+  padding: 48px;
+  box-sizing: border-box;
+  color: #1f2937;
+">
+  <div id="pdfInnerTitle" style="font-size:32px; margin-bottom:20px;"></div>
+  <div id="pdfInnerContent" style="font-size:18px; line-height:1.7; white-space:pre-wrap;"></div>
+</div>
+  <script>
+    const statusEl = document.getElementById('status');
+    const sheet = document.getElementById('sheet');
+    const btnQuadretti = document.getElementById('btnQuadretti');
+    const btnRighe = document.getElementById('btnRighe');
+    const createPdfBtn = document.getElementById('createPdfBtn');
+    const titleInput = document.getElementById('titleInput');
+    const contentInput = document.getElementById('contentInput');
+
+    let styleMode = 'quadretti';
+
+    function updateStyleUI() {
+      if (styleMode === 'quadretti') {
+        sheet.classList.add('bg-quadretti');
+        sheet.classList.remove('bg-righe');
+        btnQuadretti.classList.add('active');
+        btnRighe.classList.remove('active');
+        createPdfBtn.textContent = '🖨️ Crea & Scarica PDF a Quadretti';
+      } else {
+        sheet.classList.add('bg-righe');
+        sheet.classList.remove('bg-quadretti');
+        btnRighe.classList.add('active');
+        btnQuadretti.classList.remove('active');
+        createPdfBtn.textContent = '🖨️ Crea & Scarica PDF a Righe';
+      }
+    }
+
+    btnQuadretti.addEventListener('click', function () {
+      styleMode = 'quadretti';
+      updateStyleUI();
+      statusEl.textContent = 'Modalità quadretti attiva';
+    });
+
+    btnRighe.addEventListener('click', function () {
+      styleMode = 'righe';
+      updateStyleUI();
+      statusEl.textContent = 'Modalità righe attiva';
+    });
+
+  createPdfBtn.addEventListener('click', async function () {
+  try {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      statusEl.textContent = 'jsPDF non è stato caricato.';
+      return;
+    }
+
+    if (!window.html2canvas) {
+      statusEl.textContent = 'html2canvas non è stato caricato.';
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    const title = titleInput.value.trim() || 'BlocNote PDF Artist';
+    const content = contentInput.value.trim() || 'Nessuna nota aggiuntiva.';
+
+    const pdfRender = document.getElementById('pdfRender');
+    const pdfInnerTitle = document.getElementById('pdfInnerTitle');
+    const pdfInnerContent = document.getElementById('pdfInnerContent');
+
+    if (!pdfRender || !pdfInnerTitle || !pdfInnerContent) {
+      statusEl.textContent = 'Area PDF non trovata nel DOM.';
+      return;
+    }
+
+    const fullText = `${title}
+${content}`;
+
+    let chosenFont = "'Caveat', 'Marck Script', cursive";
+
+    if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(fullText)) {
+      chosenFont = "'Gaegu', cursive";
+    } else if (/[一-鿿]/.test(fullText)) {
+      chosenFont = "'Ma Shan Zheng', cursive";
+    }
+
+    pdfRender.style.fontFamily = chosenFont;
+    pdfInnerTitle.style.fontFamily = chosenFont;
+    pdfInnerContent.style.fontFamily = chosenFont;
+
+    pdfInnerTitle.textContent = title;
+    pdfInnerContent.textContent = content;
+
+    if (styleMode === 'quadretti') {
+      pdfRender.style.backgroundImage =
+        'linear-gradient(#fbcfe8 1px, transparent 1px), linear-gradient(90deg, #fbcfe8 1px, transparent 1px)';
+      pdfRender.style.backgroundSize = '16px 16px';
+    } else {
+      pdfRender.style.backgroundImage =
+        'linear-gradient(#fbcfe8 1px, transparent 1px)';
+      pdfRender.style.backgroundSize = '100% 20px';
+    }
+
+    const canvas = await html2canvas(pdfRender, {
+      scale: 2,
+      backgroundColor: '#fdf2f8',
+      useCORS: true
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pdfWidth = 210;
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+    const safeName = title
+      .toLowerCase()
+      .replace(/s+/g, '_')
+      .replace(/[^w-]/g, '') || 'quaderno_pdf';
+
+    doc.save(safeName + '.pdf');
+    statusEl.textContent = 'PDF creato correttamente.';
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'Errore durante la creazione del PDF.';
+  }
+});
+  updateStyleUI();
+  </script>
+</body>
+</html>
